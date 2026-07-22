@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sudais Dash</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;500;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary: #00f7ff; --secondary: #ff00e6; --accent: #00ff88;
+            --bg-dark: #0a0a0f; --bg-card: #12121a; --text: #ffffff; --text-muted: #8888aa;
+        }
+        body {
+            font-family: 'Rajdhani', sans-serif; background: var(--bg-dark); color: var(--text);
+            min-height: 100vh; display: flex; justify-content: center; align-items: center; overflow-x: hidden;
+        }
+        body::before {
+            content: ''; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(ellipse at 20% 80%, rgba(0,247,255,0.08) 0%, transparent 50%),
+                        radial-gradient(ellipse at 80% 20%, rgba(255,0,230,0.08) 0%, transparent 50%); z-index: -1;
+        }
+        .container { width: 100%; max-width: 700px; padding: 20px; }
+        .screen { display: none; animation: fadeIn 0.4s ease; }
+        .screen.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+
+        .btn { padding: 14px 45px; font-size: 1rem; font-family: 'Orbitron', sans-serif; font-weight: 700;
+               border: none; border-radius: 50px; cursor: pointer; transition: all 0.3s ease;
+               text-transform: uppercase; letter-spacing: 2px; text-decoration: none; display: inline-block; }
+        .btn-primary { background: linear-gradient(135deg, var(--primary), var(--secondary)); color: var(--bg-dark); box-shadow: 0 5px 25px rgba(0,247,255,0.35); }
+        .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 8px 35px rgba(0,247,255,0.55); }
+        .btn-secondary { background: transparent; border: 2px solid var(--accent); color: var(--accent); }
+        .btn-secondary:hover { background: var(--accent); color: var(--bg-dark); }
+        .btn-back { background: transparent; border: 2px solid var(--text-muted); color: var(--text-muted); padding: 10px 28px; font-size: 0.85rem; margin-bottom: 20px; }
+        .btn-back:hover { border-color: var(--text); color: var(--text); }
+        .btn-small { padding: 11px 24px; font-size: 0.85rem; }
+
+        .welcome-screen { text-align: center; }
+        .game-title { font-family: 'Orbitron', sans-serif; font-size: 2.8rem; font-weight: 900;
+                      background: linear-gradient(135deg, var(--primary), var(--secondary));
+                      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin-bottom: 8px; }
+        .subtitle { font-size: 1rem; color: var(--text-muted); margin-bottom: 28px; letter-spacing: 4px; }
+        .input-group { margin-bottom: 22px; }
+        .input-group label { display: block; font-size: 1rem; margin-bottom: 8px; color: var(--primary); letter-spacing: 2px; }
+        .input-group input { width: 100%; padding: 14px 22px; font-size: 1.2rem; font-family: 'Rajdhani', sans-serif;
+                             background: var(--bg-card); border: 2px solid #2a2a3a; border-radius: 50px;
+                             color: var(--text); outline: none; text-align: center; transition: all 0.3s ease; }
+        .input-group input:focus { border-color: var(--primary); box-shadow: 0 0 18px rgba(0,247,255,0.25); }
+        .instructions { background: var(--bg-card); padding: 22px; border-radius: 15px; margin: 22px 0; border: 1px solid #2a2a3a; }
+        .instructions h3 { font-family: 'Orbitron', sans-serif; color: var(--accent); margin-bottom: 12px; text-align: center; font-size: 1rem; }
+
+        #game-screen { text-align: center; }
+        .hud { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;
+               font-family: 'Orbitron', sans-serif; font-size: 0.9rem; color: var(--primary); }
+        .progress-bar { width: 100%; height: 8px; background: #2a2a3a; border-radius: 4px; margin-bottom: 10px; overflow: hidden; position: relative; }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, var(--primary), var(--accent)); width: 0%; transition: width 0.1s linear; border-radius: 4px; }
+        .zone-marker { position: absolute; top: 0; height: 100%; width: 2px; background: rgba(255,255,255,0.3); }
+
+        #gameCanvas { display: block; margin: 0 auto; border-radius: 12px; border: 2px solid #2a2a3a; cursor: pointer; touch-action: none; }
+        .game-hint { font-size: 0.82rem; color: var(--text-muted); margin-top: 8px; letter-spacing: 1px; }
+
+        #result-screen { text-align: center; }
+        .result-card { background: var(--bg-card); border-radius: 20px; padding: 30px; margin: 18px 0; border: 1px solid #2a2a3a; }
+        .result-title { font-family: 'Orbitron', sans-serif; font-size: 1.8rem; margin-bottom: 6px; }
+        .result-sub { color: var(--text-muted); font-size: 1rem; margin-bottom: 18px; }
+        .result-score { font-family: 'Orbitron', sans-serif; font-size: 3.2rem; font-weight: 900; color: var(--primary); margin: 10px 0; }
+        .result-detail { color: var(--text-muted); font-size: 1rem; }
+        .result-buttons { display: flex; gap: 14px; justify-content: center; margin-top: 22px; flex-wrap: wrap; }
+
+        #leaderboard-screen { text-align: center; }
+        .lb-title { font-family: 'Orbitron', sans-serif; font-size: 1.9rem; color: #ffd700; margin-bottom: 8px; }
+        .lb-list { background: var(--bg-card); border-radius: 15px; padding: 18px; margin: 18px 0;
+                   border: 1px solid #2a2a3a; max-height: 400px; overflow-y: auto; }
+        .lb-item { display: flex; align-items: center; padding: 9px 14px; background: rgba(255,255,255,0.03); border-radius: 10px; margin: 5px 0; }
+        .lb-rank { font-family: 'Orbitron', sans-serif; font-size: 1rem; font-weight: 700; width: 38px; }
+        .lb-name { flex: 1; text-align: left; font-size: 1rem; }
+        .lb-score { font-family: 'Orbitron', sans-serif; color: var(--primary); font-weight: 700; font-size: 0.95rem; }
+        .lb-buttons { display: flex; gap: 14px; justify-content: center; margin-top: 22px; flex-wrap: wrap; }
+
+        #complete-screen { text-align: center; }
+        .complete-banner {
+            background: linear-gradient(135deg, #001a10, #003320);
+            border: 2px solid var(--accent); border-radius: 20px;
+            padding: 36px 30px; margin: 0 0 20px;
+            position: relative; overflow: hidden;
+        }
+        .complete-banner::before {
+            content: ''; position: absolute; top: -50%; left: -50%;
+            width: 200%; height: 200%;
+            background: radial-gradient(ellipse at center, rgba(0,255,136,0.08) 0%, transparent 60%);
+            animation: pulse-glow 2s ease-in-out infinite alternate;
+        }
+        @keyframes pulse-glow { 0% { transform: scale(0.9); } 100% { transform: scale(1.1); } }
+        .complete-emoji { font-size: 4rem; margin-bottom: 10px; animation: bounce 0.6s ease infinite alternate; display: block; }
+        @keyframes bounce { 0% { transform: translateY(0); } 100% { transform: translateY(-8px); } }
+        .complete-title { font-family: 'Orbitron', sans-serif; font-size: 2rem; font-weight: 900;
+                          color: var(--accent); margin-bottom: 6px; letter-spacing: 2px; }
+        .complete-sub { color: var(--text-muted); font-size: 1rem; letter-spacing: 3px; margin-bottom: 24px; }
+        .complete-stats { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; margin-bottom: 10px; }
+        .stat-pill { background: rgba(0,255,136,0.1); border: 1px solid rgba(0,255,136,0.3);
+                     border-radius: 50px; padding: 10px 22px; }
+        .stat-pill .pill-label { font-size: 0.72rem; color: var(--text-muted); letter-spacing: 2px; margin-bottom: 2px; }
+        .stat-pill .pill-val { font-family: 'Orbitron', sans-serif; font-size: 1.2rem; font-weight: 700; color: var(--accent); }
+        .complete-buttons { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+
+        @media (max-width: 500px) {
+            .game-title { font-size: 2rem; }
+            .lb-buttons, .result-buttons, .complete-buttons { flex-direction: column; align-items: center; }
+            .complete-title { font-size: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <!-- WELCOME -->
+    <div id="welcome-screen" class="screen welcome-screen active">
+        <a href="index.html" class="btn btn-back">← Back to Menu</a>
+        <h1 class="game-title">Sudais Dash</h1>
+        <p class="subtitle">GEOMETRY DASH</p>
+        <div class="input-group">
+            <label>ENTER YOUR NAME</label>
+            <input type="text" id="player-name" placeholder="Your name..." maxlength="20" autocomplete="off">
+        </div>
+        <div class="instructions">
+            <h3>HOW TO PLAY</h3>
+            <ul style="list-style:none;">
+                <li style="padding:6px 0;color:var(--text-muted);text-align:center;">• Click / Tap / Space to jump</li>
+                <li style="padding:6px 0;color:var(--text-muted);text-align:center;">• Avoid spikes — they will kill you!</li>
+                <li style="padding:6px 0;color:var(--text-muted);text-align:center;">• Easy start → gets harder in the middle</li>
+                <li style="padding:6px 0;color:var(--text-muted);text-align:center;">• Score = how far you get (%)</li>
+            </ul>
+        </div>
+        <button class="btn btn-primary" id="start-btn">START GAME</button>
+    </div>
+
+    <!-- GAME -->
+    <div id="game-screen" class="screen">
+        <div class="hud">
+            <span id="hud-name"></span>
+            <span>ATTEMPT <span id="attempt-num">1</span></span>
+            <span><span id="pct-display">0</span>%</span>
+        </div>
+        <div class="progress-bar">
+            <div class="progress-fill" id="progress-fill"></div>
+            <div class="zone-marker" style="left:33%"></div>
+            <div class="zone-marker" style="left:66%"></div>
+        </div>
+        <canvas id="gameCanvas" width="660" height="220"></canvas>
+        <p class="game-hint">CLICK · TAP · SPACE  to jump</p>
+    </div>
+
+    <!-- RESULT -->
+    <div id="result-screen" class="screen">
+        <div class="result-card">
+            <div class="result-title" id="result-title">💥 CRASHED!</div>
+            <div class="result-sub" id="result-sub">Keep going!</div>
+            <div class="result-score" id="result-score">0%</div>
+            <div class="result-detail" id="result-detail"></div>
+        </div>
+        <div class="result-buttons">
+            <button class="btn btn-secondary btn-small" id="retry-btn">TRY AGAIN</button>
+            <button class="btn btn-primary btn-small" id="result-lb-btn">SEE LEADERBOARD</button>
+            <a href="index.html" class="btn btn-back btn-small" style="margin-bottom:0;">🏠 Home</a>
+        </div>
+    </div>
+
+    <!-- COMPLETE -->
+    <div id="complete-screen" class="screen">
+        <div class="complete-banner">
+            <span class="complete-emoji">🎉</span>
+            <div class="complete-title">LEVEL COMPLETE!</div>
+            <div class="complete-sub">YOU BEAT SUDAIS DASH</div>
+            <div class="complete-stats">
+                <div class="stat-pill">
+                    <div class="pill-label">SCORE</div>
+                    <div class="pill-val">100%</div>
+                </div>
+                <div class="stat-pill">
+                    <div class="pill-label">PLAYER</div>
+                    <div class="pill-val" id="complete-name">—</div>
+                </div>
+                <div class="stat-pill">
+                    <div class="pill-label">ATTEMPTS</div>
+                    <div class="pill-val" id="complete-attempts">—</div>
+                </div>
+            </div>
+        </div>
+        <div class="complete-buttons">
+            <button class="btn btn-secondary btn-small" id="complete-again-btn">PLAY AGAIN</button>
+            <button class="btn btn-primary btn-small" id="complete-lb-btn">🏆 LEADERBOARD</button>
+            <a href="index.html" class="btn btn-back btn-small" style="margin-bottom:0;">🏠 Home</a>
+        </div>
+    </div>
+
+    <!-- LEADERBOARD -->
+    <div id="leaderboard-screen" class="screen">
+        <a href="index.html" class="btn btn-back">← Back to Menu</a>
+        <h2 class="lb-title">🏆 DASH LEADERBOARD</h2>
+        <span style="font-size:2.5rem;display:block;margin-bottom:12px;">💎</span>
+        <div class="lb-list" id="lb-list"></div>
+        <div class="lb-buttons">
+            <button class="btn btn-secondary btn-small" id="play-again-btn">PLAY AGAIN</button>
+            <button class="btn btn-primary btn-small" id="next-player-btn">NEW PERSON PLAYING</button>
+        </div>
+    </div>
+
+</div>
+<script>
+/* ─── GLOBALS ─── */
+let playerName = '', attemptCount = 1, bestPct = 0;
+let gameRunning = false, gameOver = false, levelComplete = false;
+let animFrame = null;
+
+const CANVAS_W = 660, CANVAS_H = 220;
+const GROUND_Y = 168;
+const TILE = 38;
+const GRAVITY = 0.68;
+const JUMP_VEL = -13.2;
+const LEVEL_LEN = 7000;
+
+/* ─── LEADERBOARD HELPERS ─── */
+function saveToGlobal(player, score) {
+    let scores = JSON.parse(localStorage.getItem('sudaisLeaderboard') || '[]');
+    scores.push({ player, game: 'dash', score, date: new Date().toISOString() });
+    localStorage.setItem('sudaisLeaderboard', JSON.stringify(scores));
+}
+function saveToDash(player, score) {
+    let lb = JSON.parse(localStorage.getItem('sudaisDashLeaderboard') || '[]');
+    lb.push({ name: player, score });
+    lb.sort((a, b) => b.score - a.score);
+    lb = lb.slice(0, 20);
+    localStorage.setItem('sudaisDashLeaderboard', JSON.stringify(lb));
+}
+
+/* ─── SCREENS ─── */
+function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+}
+
+/* ─── LEVEL BUILDER ───
+   Three clear zones:
+   0–33%   EASY:   wide gaps between single spikes, lots of breathing room
+   33–66%  MEDIUM: pairs of spikes, occasional stacked block
+   66–100% HARD:   triple spikes, faster blocks, tighter spacing
+*/
+function buildLevel() {
+    const obs = [];
+    // Deterministic random with seed
+    let seed = 7;
+    function r() { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 0xffffffff; }
+
+    // EASY zone  (x: 500 → 2310)
+    for (let x = 500; x < 2310; ) {
+        const gap = 260 + r() * 180;   // very wide gaps
+        x += gap;
+        if (x >= 2310) break;
+        obs.push({ type: 'spike', x });
+        x += TILE + 20;
+    }
+
+    // MEDIUM zone (x: 2400 → 4620)
+    for (let x = 2400; x < 4620; ) {
+        const gap = 160 + r() * 120;
+        x += gap;
+        if (x >= 4620) break;
+        const n = r() < 0.45 ? 2 : 1;   // 45% chance double spike
+        for (let i = 0; i < n; i++) obs.push({ type: 'spike', x: x + i * TILE });
+        x += n * TILE + 10;
+        // occasional block
+        if (r() < 0.22) {
+            x += 90 + r() * 60;
+            obs.push({ type: 'block', x, y: GROUND_Y - TILE, w: TILE, h: TILE });
+            x += TILE + 20;
+        }
+    }
+
+    // HARD zone  (x: 4700 → LEVEL_LEN-300)
+    for (let x = 4700; x < LEVEL_LEN - 300; ) {
+        const gap = 100 + r() * 90;
+        x += gap;
+        if (x >= LEVEL_LEN - 300) break;
+        const n = r() < 0.5 ? 3 : r() < 0.7 ? 2 : 1;
+        for (let i = 0; i < n; i++) obs.push({ type: 'spike', x: x + i * TILE });
+        x += n * TILE + 8;
+        if (r() < 0.3) {
+            x += 70;
+            obs.push({ type: 'block', x, y: GROUND_Y - TILE, w: TILE, h: TILE });
+            if (r() < 0.35) obs.push({ type: 'block', x, y: GROUND_Y - TILE * 2, w: TILE, h: TILE });
+            x += TILE + 15;
+        }
+    }
+
+    return obs;
+}
+
+/* ─── PLAYER ─── */
+function makePlayer() {
+    return { x: 80, y: GROUND_Y - TILE, w: TILE - 4, h: TILE - 4, vy: 0, onGround: false, rotation: 0 };
+}
+
+/* ─── STARS ─── */
+function makeStars(n) {
+    const s = [];
+    for (let i = 0; i < n; i++)
+        s.push({ x: Math.random() * CANVAS_W, y: Math.random() * (GROUND_Y - 10), r: Math.random() * 1.4 + 0.4, speed: Math.random() * 0.25 + 0.08 });
+    return s;
+}
+
+/* ─── PARTICLES ─── */
+const PCOLS = ['#00f7ff','#ff00e6','#00ff88','#ffcc00'];
+function makeParticles(x, y) {
+    const p = [];
+    for (let i = 0; i < 14; i++) {
+        const a = (Math.PI * 2 / 14) * i + Math.random() * 0.4;
+        const sp = 2.5 + Math.random() * 3.5;
+        p.push({ x, y, vx: Math.cos(a)*sp, vy: Math.sin(a)*sp - 1.5, life: 1, color: PCOLS[i % 4] });
+    }
+    return p;
+}
+
+/* ─── GAME STATE ─── */
+let G = {};
+
+function initGame() {
+    const canvas = document.getElementById('gameCanvas');
+    const maxW = Math.min(CANVAS_W, window.innerWidth - 40);
+    canvas.style.width  = maxW + 'px';
+    canvas.style.height = (maxW * CANVAS_H / CANVAS_W) + 'px';
+
+    G = {
+        canvas, ctx: canvas.getContext('2d'),
+        player: makePlayer(),
+        obstacles: buildLevel(),
+        camX: 0,
+        speed: 3.8,
+        stars: makeStars(50),
+        particles: [],
+        pct: 0,
+    };
+    gameOver = false; levelComplete = false; gameRunning = true;
+    document.getElementById('pct-display').textContent = '0';
+    document.getElementById('progress-fill').style.width = '0%';
+}
+
+/* ─── INPUT ─── */
+function tryJump() {
+    if (!gameRunning || gameOver || levelComplete) return;
+    const p = G.player;
+    if (p.onGround) { p.vy = JUMP_VEL; p.onGround = false; }
+}
+
+/* ─── DRAW ─── */
+function draw() {
+    const ctx = G.ctx;
+    // bg
+    ctx.fillStyle = '#0d0d1a'; ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+    ctx.fillStyle = '#16162a'; ctx.fillRect(0, CANVAS_H * 0.45, CANVAS_W, CANVAS_H);
+
+    // stars
+    G.stars.forEach(s => {
+        ctx.globalAlpha = 0.4 + Math.sin(Date.now() * 0.0008 + s.x) * 0.3;
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
+        s.x -= s.speed; if (s.x < 0) s.x = CANVAS_W;
+    });
+    ctx.globalAlpha = 1;
+
+    // zone tint (subtle bg color shift)
+    const zonePct = G.camX / (LEVEL_LEN - CANVAS_W);
+    if (zonePct > 0.33 && zonePct < 0.66) {
+        ctx.fillStyle = 'rgba(80,0,80,0.07)'; ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+    } else if (zonePct >= 0.66) {
+        ctx.fillStyle = 'rgba(150,0,0,0.08)'; ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+    }
+
+    // ground
+    ctx.fillStyle = '#1a1a30'; ctx.fillRect(0, GROUND_Y, CANVAS_W, CANVAS_H - GROUND_Y);
+    ctx.strokeStyle = '#00f7ff55'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(0, GROUND_Y); ctx.lineTo(CANVAS_W, GROUND_Y); ctx.stroke();
+    // grid lines on ground
+    ctx.strokeStyle = '#ffffff07'; ctx.lineWidth = 1;
+    for (let gx = ((-G.camX * 0.5) % 42 + 42) % 42; gx < CANVAS_W; gx += 42) {
+        ctx.beginPath(); ctx.moveTo(gx, GROUND_Y); ctx.lineTo(gx, CANVAS_H); ctx.stroke();
+    }
+
+    // obstacles
+    G.obstacles.forEach(ob => {
+        const sx = ob.x - G.camX;
+        if (sx > CANVAS_W + 60 || sx < -80) return;
+
+        if (ob.type === 'spike') {
+            ctx.fillStyle = '#ff2244'; ctx.strokeStyle = '#ff6688'; ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(sx, GROUND_Y);
+            ctx.lineTo(sx + TILE / 2, GROUND_Y - TILE);
+            ctx.lineTo(sx + TILE, GROUND_Y);
+            ctx.closePath(); ctx.fill(); ctx.stroke();
+            // inner shine
+            ctx.fillStyle = 'rgba(255,180,180,0.18)';
+            ctx.beginPath();
+            ctx.moveTo(sx + TILE*0.3, GROUND_Y - TILE*0.18);
+            ctx.lineTo(sx + TILE*0.5, GROUND_Y - TILE*0.82);
+            ctx.lineTo(sx + TILE*0.7, GROUND_Y - TILE*0.18);
+            ctx.closePath(); ctx.fill();
+
+        } else if (ob.type === 'block') {
+            ctx.fillStyle = '#4422cc'; ctx.strokeStyle = '#7755ff'; ctx.lineWidth = 1.5;
+            ctx.fillRect(sx, ob.y, ob.w, ob.h);
+            ctx.strokeRect(sx, ob.y, ob.w, ob.h);
+            ctx.strokeStyle = 'rgba(255,255,255,0.1)'; ctx.lineWidth = 1;
+            ctx.beginPath(); ctx.moveTo(sx+4, ob.y+4); ctx.lineTo(sx+ob.w-4, ob.y+ob.h-4); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(sx+ob.w-4, ob.y+4); ctx.lineTo(sx+4, ob.y+ob.h-4); ctx.stroke();
+        }
+    });
+
+    // player
+    const p = G.player;
+    ctx.save();
+    ctx.translate(p.x + p.w / 2, p.y + p.h / 2);
+    ctx.rotate(p.rotation * Math.PI / 180);
+    ctx.shadowColor = '#00f7ff'; ctx.shadowBlur = 14;
+    ctx.fillStyle = '#00f7ff'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2;
+    ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h);
+    ctx.strokeRect(-p.w/2, -p.h/2, p.w, p.h);
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = 'rgba(255,255,255,0.22)';
+    ctx.fillRect(-p.w/2+5, -p.h/2+5, p.w-10, p.h-10);
+    ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(-p.w/2+3, -p.h/2+3); ctx.lineTo(p.w/2-3, p.h/2-3); ctx.stroke();
+    ctx.restore();
+
+    // particles
+    G.particles.forEach(pt => {
+        ctx.globalAlpha = pt.life;
+        ctx.fillStyle = pt.color;
+        ctx.beginPath(); ctx.arc(pt.x, pt.y, 3.5 * pt.life, 0, Math.PI * 2); ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+}
+
+/* ─── COLLISION ─── */
+function checkCollisions() {
+    const p = G.player;
+    for (const ob of G.obstacles) {
+        const sx = ob.x - G.camX;
+        if (sx > p.x + p.w + 10 || sx + TILE < p.x - 10) continue;
+
+        if (ob.type === 'spike') {
+            const relX = (p.x + p.w / 2) - sx;
+            const triTopY = GROUND_Y - TILE;
+            const edgeY = triTopY + (Math.abs(relX - TILE/2) / (TILE/2)) * TILE;
+            if (p.x + p.w - 5 > sx + 3 && p.x + 5 < sx + TILE - 3 && p.y + p.h - 3 > edgeY) return true;
+
+        } else if (ob.type === 'block') {
+            if (p.x + p.w - 3 > sx && p.x + 3 < sx + ob.w && p.y + p.h > ob.y && p.y < ob.y + ob.h) {
+                // landing on top
+                if (p.vy >= 0 && p.y + p.h - p.vy <= ob.y + 6) {
+                    p.y = ob.y - p.h; p.vy = 0; p.onGround = true; return false;
+                }
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+/* ─── TICK ─── */
+function tick() {
+    if (!gameRunning) return;
+
+    // speed ramp: easy=3.8, medium up to 4.6, hard up to 5.4
+    const zonePct = G.camX / (LEVEL_LEN - CANVAS_W);
+    if (zonePct < 0.33)      G.speed = 3.8;
+    else if (zonePct < 0.66) G.speed = 3.8 + (zonePct - 0.33) / 0.33 * 0.8;
+    else                     G.speed = 4.6 + (zonePct - 0.66) / 0.34 * 0.8;
+
+    G.camX += G.speed;
+
+    // progress
+    G.pct = Math.min(100, Math.round((G.camX / (LEVEL_LEN - CANVAS_W)) * 100));
+    document.getElementById('pct-display').textContent = G.pct;
+    document.getElementById('progress-fill').style.width = G.pct + '%';
+
+    // physics
+    const p = G.player;
+    p.vy += GRAVITY; p.y += p.vy;
+    p.onGround = false;
+    p.rotation += 5;
+
+    // floor
+    if (p.y + p.h >= GROUND_Y) {
+        p.y = GROUND_Y - p.h; p.vy = 0; p.onGround = true;
+        p.rotation = Math.round(p.rotation / 90) * 90;
+    }
+    if (p.y < 0) { p.y = 0; p.vy = 0; }
+
+    // collision
+    if (checkCollisions()) { triggerDeath(); return; }
+
+    // level end
+    if (G.camX >= LEVEL_LEN - CANVAS_W) { triggerComplete(); return; }
+
+    // particles
+    G.particles = G.particles.filter(pt => pt.life > 0);
+    G.particles.forEach(pt => { pt.x += pt.vx; pt.y += pt.vy; pt.vy += 0.18; pt.life -= 0.045; });
+
+    draw();
+    animFrame = requestAnimationFrame(tick);
+}
+
+/* ─── DEATH ─── */
+function triggerDeath() {
+    gameOver = true; gameRunning = false;
+    cancelAnimationFrame(animFrame);
+    const p = G.player;
+    G.particles.push(...makeParticles(p.x + p.w/2, p.y + p.h/2));
+    draw();
+
+    const pct = G.pct;
+    if (pct > bestPct) bestPct = pct;
+
+    setTimeout(() => {
+        let title, sub;
+        if (pct < 15)      { title = '💥 KEEP TRYING!';     sub = 'You just started — you got this!'; }
+        else if (pct < 35) { title = '💥 GOOD EFFORT!';      sub = 'Getting into the zone now'; }
+        else if (pct < 60) { title = '🔥 NICE RUN!';         sub = 'Halfway there!'; }
+        else if (pct < 80) { title = '😤 SO CLOSE!';         sub = 'You were in the hard section!'; }
+        else               { title = '😱 INSANELY CLOSE!!!'; sub = 'Almost completed the level!'; }
+        document.getElementById('result-title').textContent = title;
+        document.getElementById('result-sub').textContent   = sub;
+        document.getElementById('result-score').textContent = pct + '%';
+        document.getElementById('result-detail').textContent = `Best this session: ${bestPct}%`;
+        showScreen('result-screen');
+    }, 700);
+}
+
+/* ─── COMPLETE ─── */
+function triggerComplete() {
+    levelComplete = true; gameRunning = false;
+    cancelAnimationFrame(animFrame);
+    bestPct = 100;
+
+    // Flash completion on canvas first
+    const ctx = G.ctx;
+    draw();
+    ctx.fillStyle = 'rgba(0,255,136,0.18)'; ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+    ctx.fillStyle = '#00ff88';
+    ctx.font = 'bold 26px Orbitron, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('LEVEL COMPLETE! 🎉', CANVAS_W/2, CANVAS_H/2 - 8);
+    ctx.fillStyle = '#ffffff88';
+    ctx.font = '14px Rajdhani, sans-serif';
+    ctx.fillText('100%  —  PERFECT RUN!', CANVAS_W/2, CANVAS_H/2 + 20);
+
+    saveToGlobal(playerName, 100);
+    saveToDash(playerName, 100);
+
+    // After short delay, show the proper complete screen
+    setTimeout(() => {
+        document.getElementById('complete-name').textContent = playerName;
+        document.getElementById('complete-attempts').textContent = attemptCount;
+        showScreen('complete-screen');
+    }, 1800);
+}
+
+/* ─── LEADERBOARD DISPLAY ─── */
+function showLeaderboardScreen() {
+    const list = document.getElementById('lb-list');
+    const lb = JSON.parse(localStorage.getItem('sudaisDashLeaderboard') || '[]');
+    list.innerHTML = '<div style="text-align:center;margin-bottom:12px;color:var(--primary);font-size:1.05rem;font-weight:700;font-family:Orbitron,sans-serif;">TOP 20</div>';
+    if (lb.length === 0) {
+        list.innerHTML += '<div style="text-align:center;color:var(--text-muted);padding:20px;">No scores yet!</div>';
+    } else {
+        lb.forEach((entry, i) => {
+            const rc = i===0?'#ffd700':i===1?'#c0c0c0':i===2?'#cd7f32':'var(--accent)';
+            const bar = entry.score === 100 ? ' 🎉' : '';
+            const item = document.createElement('div');
+            item.className = 'lb-item';
+            item.innerHTML = `<span class="lb-rank" style="color:${rc}">${i+1}</span><span class="lb-name">${entry.name}</span><span class="lb-score">${entry.score}%${bar}</span>`;
+            list.appendChild(item);
+        });
+    }
+    showScreen('leaderboard-screen');
+}
+
+/* ─── SAVE & GO TO LEADERBOARD from result screen ─── */
+function saveAndShowLeaderboard() {
+    saveToGlobal(playerName, bestPct);
+    saveToDash(playerName, bestPct);
+    showLeaderboardScreen();
+}
+
+/* ─── START / RESTART ─── */
+function startRun() {
+    document.getElementById('attempt-num').textContent = attemptCount;
+    document.getElementById('hud-name').textContent = playerName;
+    showScreen('game-screen');
+    cancelAnimationFrame(animFrame);
+    initGame();
+    animFrame = requestAnimationFrame(tick);
+}
+
+function setupInput() {
+    const canvas = document.getElementById('gameCanvas');
+    canvas.addEventListener('click', tryJump);
+    canvas.addEventListener('touchstart', e => { e.preventDefault(); tryJump(); }, { passive: false });
+    document.addEventListener('keydown', e => {
+        if ((e.code === 'Space' || e.code === 'ArrowUp') &&
+            document.getElementById('game-screen').classList.contains('active')) {
+            e.preventDefault(); tryJump();
+        }
+    });
+}
+
+/* ─── BUTTON WIRING ─── */
+document.getElementById('start-btn').addEventListener('click', () => {
+    const ni = document.getElementById('player-name');
+    playerName = ni.value.trim();
+    if (!playerName) { ni.style.borderColor='#ff4444'; setTimeout(()=>ni.style.borderColor='#2a2a3a',1000); return; }
+    attemptCount = 1; bestPct = 0;
+    setupInput();
+    startRun();
+});
+
+document.getElementById('retry-btn').addEventListener('click', () => {
+    attemptCount++;
+    startRun();
+});
+
+document.getElementById('result-lb-btn').addEventListener('click', () => {
+    saveAndShowLeaderboard();
+});
+
+document.getElementById('complete-again-btn').addEventListener('click', () => {
+    attemptCount = 1; bestPct = 0;
+    startRun();
+});
+
+document.getElementById('complete-lb-btn').addEventListener('click', () => {
+    showLeaderboardScreen();
+});
+
+document.getElementById('play-again-btn').addEventListener('click', () => {
+    attemptCount = 1; bestPct = 0;
+    startRun();
+});
+
+document.getElementById('next-player-btn').addEventListener('click', () => {
+    cancelAnimationFrame(animFrame);
+    gameRunning = false;
+    document.getElementById('player-name').value = '';
+    showScreen('welcome-screen');
+});
+</script>
+</body>
+</html>
