@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>nigger sudais
+    </title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;500;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root { 
+            --primary: #00f7ff; 
+            --secondary: #ff00e6; 
+            --accent: #00ff88; 
+            --bg-dark: #0a0a0f; 
+            --bg-card: #12121a; 
+            --text: #ffffff; 
+            --text-muted: #8888aa; 
+        }
+        body { 
+            font-family: 'Rajdhani', sans-serif; 
+            background: var(--bg-dark); 
+            color: var(--text); 
+            min-height: 100vh; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            overflow-x: hidden; 
+        }
+        body::before { 
+            content: ''; 
+            position: fixed; 
+            top: 0; left: 0; 
+            width: 100%; height: 100%; 
+            background: radial-gradient(ellipse at 20% 80%, rgba(0, 247, 255, 0.1) 0%, transparent 50%),
+                        radial-gradient(ellipse at 80% 20%, rgba(255, 0, 230, 0.1) 0%, transparent 50%); 
+            z-index: -1; 
+        }
+        .container { width: 100%; max-width: 500px; padding: 20px; }
+
+        .screen { display: none; animation: fadeIn 0.5s ease; }
+        .screen.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        .btn { 
+            padding: 15px 50px; font-size: 1.1rem; font-family: 'Orbitron', sans-serif; font-weight: 700; 
+            border: none; border-radius: 50px; cursor: pointer; transition: all 0.3s ease; 
+            text-transform: uppercase; letter-spacing: 2px; text-decoration: none; display: inline-block; 
+        }
+        .btn-primary { background: linear-gradient(135deg, var(--primary), var(--secondary)); color: var(--bg-dark); box-shadow: 0 5px 30px rgba(0, 247, 255, 0.4); }
+        .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 8px 40px rgba(0, 247, 255, 0.6); }
+        .btn-secondary { background: transparent; border: 2px solid var(--accent); color: var(--accent); }
+        .btn-secondary:hover { background: var(--accent); color: var(--bg-dark); }
+        .btn-back { background: transparent; border: 2px solid var(--text-muted); color: var(--text-muted); padding: 10px 30px; font-size: 0.9rem; margin-bottom: 20px; }
+        .btn-back:hover { border-color: var(--text); color: var(--text); }
+
+        .welcome-screen { text-align: center; }
+        .game-title { font-family: 'Orbitron', sans-serif; font-size: 2.5rem; font-weight: 900; background: linear-gradient(135deg, var(--primary), var(--secondary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin-bottom: 10px; }
+        .subtitle { font-size: 1rem; color: var(--text-muted); margin-bottom: 30px; letter-spacing: 3px; }
+
+        .input-group { margin-bottom: 25px; }
+        .input-group label { display: block; font-size: 1.1rem; margin-bottom: 10px; color: var(--primary); letter-spacing: 2px; }
+        .input-group input { width: 100%; padding: 15px 25px; font-size: 1.3rem; font-family: 'Rajdhani', sans-serif; background: var(--bg-card); border: 2px solid #2a2a3a; border-radius: 50px; color: var(--text); outline: none; text-align: center; }
+        .input-group input:focus { border-color: var(--primary); box-shadow: 0 0 20px rgba(0, 247, 255, 0.3); }
+
+        .instructions { background: var(--bg-card); padding: 25px; border-radius: 15px; margin: 25px 0; text-align: left; border: 1px solid #2a2a3a; }
+        .instructions h3 { font-family: 'Orbitron', sans-serif; color: var(--accent); margin-bottom: 15px; text-align: center; }
+
+        .game-info { display: flex; justify-content: space-between; margin-bottom: 15px; font-family: 'Orbitron', sans-serif; font-size: 1rem; color: var(--primary); }
+        .shuttle-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; max-width: 320px; margin: 0 auto 20px; }
+        .shuttle-cell { width: 95px; height: 95px; background: var(--bg-card); border: 2px solid #2a2a3a; border-radius: 15px; display: flex; justify-content: center; align-items: center; font-family: 'Orbitron', sans-serif; font-size: 2.5rem; font-weight: 900; cursor: pointer; transition: all 0.3s ease; }
+        .shuttle-cell:hover { border-color: var(--primary); transform: scale(1.05); }
+        .shuttle-cell.revealed { background: var(--primary); color: var(--bg-dark); }
+        .shuttle-cell.matched { background: var(--accent); color: var(--bg-dark); }
+        .shuttle-cell.wrong { background: #ff4444; color: white; }
+
+        .shuttle-message { font-family: 'Orbitron', sans-serif; font-size: 1.3rem; color: var(--accent); margin-bottom: 20px; min-height: 30px; text-align: center; }
+
+        .leaderboard-title { font-family: 'Orbitron', sans-serif; font-size: 2rem; color: #ffd700; text-align: center; margin-bottom: 10px; }
+        .trophy-icon { font-size: 3rem; text-align: center; display: block; margin-bottom: 15px; }
+        .leaderboard-list { background: var(--bg-card); border-radius: 15px; padding: 20px; margin: 20px 0; border: 1px solid #2a2a3a; max-height: 420px; overflow-y: auto; }
+        .leaderboard-item { display: flex; align-items: center; padding: 10px 15px; background: rgba(255, 255, 255, 0.03); border-radius: 10px; margin: 6px 0; }
+        .leaderboard-item:nth-child(1) { border: 1px solid #ffd700; }
+        .leaderboard-item:nth-child(2) { border: 1px solid #c0c0c0; }
+        .leaderboard-item:nth-child(3) { border: 1px solid #cd7f32; }
+        .rank { font-family: 'Orbitron', sans-serif; font-size: 1.1rem; font-weight: 700; width: 40px; }
+        .leaderboard-item:nth-child(1) .rank { color: #ffd700; }
+        .leaderboard-item:nth-child(2) .rank { color: #c0c0c0; }
+        .leaderboard-item:nth-child(3) .rank { color: #cd7f32; }
+        .player-name-flex { flex: 1; text-align: left; font-size: 1.05rem; }
+        .player-score { font-family: 'Orbitron', sans-serif; color: var(--primary); font-weight: 700; }
+
+        .leaderboard-buttons { display: flex; gap: 15px; justify-content: center; margin-top: 25px; flex-wrap: wrap; }
+        .btn-small { padding: 12px 25px; font-size: 0.9rem; }
+
+        @media (max-width: 400px) { 
+            .game-title { font-size: 2rem; } 
+            .shuttle-cell { width: 80px; height: 80px; font-size: 2rem; } 
+            .leaderboard-buttons { flex-direction: column; } 
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Welcome Screen -->
+        <div id="welcome-screen" class="screen welcome-screen active">
+            <a href="index.html" class="btn btn-back">← Back to Menu</a>
+            <h1 class="game-title">Sudais Shuttle</h1>
+            <p class="subtitle">3x3 MEMORY GAME</p>
+            <div class="input-group">
+                <label>ENTER YOUR NAME</label>
+                <input type="text" id="player-name" placeholder="Your name..." maxlength="20" autocomplete="off">
+            </div>
+            <div class="instructions">
+                <h3>HOW TO PLAY</h3>
+                <ul style="list-style:none;">
+                    <li style="padding:8px 0;color:var(--text-muted);text-align:center;">• Click tiles to reveal numbers</li>
+                    <li style="padding:8px 0;color:var(--text-muted);text-align:center;">• Find matching pairs</li>
+                    <li style="padding:8px 0;color:var(--text-muted);text-align:center;">• Complete in fewest moves</li>
+                    <li style="padding:8px 0;color:var(--text-muted);text-align:center;">• Lower moves = Better score</li>
+                </ul>
+            </div>
+            <button class="btn btn-primary" id="start-btn">START GAME</button>
+        </div>
+
+        <!-- Game Screen -->
+        <div id="game-screen" class="screen">
+            <div class="game-info">
+                <span>Moves: <span id="moves">0</span></span>
+                <span id="player-display"></span>
+            </div>
+            <div class="shuttle-grid" id="shuttle-grid"></div>
+            <div class="shuttle-message" id="shuttle-message"></div>
+            <button class="btn btn-primary" id="restart-btn" style="display:none;">PLAY AGAIN</button>
+        </div>
+
+        <!-- Leaderboard Screen -->
+        <div id="leaderboard-screen" class="screen">
+            <a href="index.html" class="btn btn-back">← Back to Menu</a>
+            <h2 class="leaderboard-title">🏆 SHUTTLE LEADERBOARD</h2>
+            <span class="trophy-icon">🎯</span>
+            <div class="leaderboard-list" id="leaderboard-list"></div>
+            <div class="leaderboard-buttons">
+                <button class="btn btn-secondary btn-small" id="play-again-btn">PLAY AGAIN</button>
+                <button class="btn btn-primary btn-small" id="next-player-btn">NEXT PERSON PLAYING</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let playerName = '';
+        let moves = 0;
+        let firstCard = null;
+        let secondCard = null;
+        let lockBoard = false;
+        let matchedPairs = 0;
+        const cards = [1,1,2,2,3,3,4,4,5,5];
+
+        function saveToGlobalLeaderboard(player, game, score) {
+            let scores = JSON.parse(localStorage.getItem('sudaisLeaderboard') || '[]');
+            scores.push({ player, game, score, date: new Date().toISOString() });
+            localStorage.setItem('sudaisLeaderboard', JSON.stringify(scores));
+        }
+
+        function saveToShuttleLeaderboard(player, score) {
+            let leaderboard = JSON.parse(localStorage.getItem('sudaisShuttleLeaderboard') || '[]');
+            leaderboard.push({ name: player, score: score });
+            leaderboard.sort((a, b) => a.score - b.score);
+            leaderboard = leaderboard.slice(0, 20); // TOP 20
+            localStorage.setItem('sudaisShuttleLeaderboard', JSON.stringify(leaderboard));
+        }
+
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        function shuffle(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        document.getElementById('start-btn').addEventListener('click', startGame);
+        document.getElementById('restart-btn').addEventListener('click', restartGame);
+        document.getElementById('play-again-btn').addEventListener('click', playAgain);
+        document.getElementById('next-player-btn').addEventListener('click', nextPlayer);
+
+        function startGame() {
+            const nameInput = document.getElementById('player-name');
+            playerName = nameInput.value.trim();
+            if (!playerName) {
+                nameInput.style.borderColor = '#ff4444';
+                setTimeout(() => nameInput.style.borderColor = '#2a2a3a', 1000);
+                return;
+            }
+            moves = 0; matchedPairs = 0; firstCard = null; secondCard = null; lockBoard = false;
+            document.getElementById('moves').textContent = moves;
+            document.getElementById('player-display').textContent = playerName;
+
+            const grid = document.getElementById('shuttle-grid');
+            grid.innerHTML = '';
+            const shuffledCards = shuffle([...cards]);
+            shuffledCards.forEach((value) => {
+                const cell = document.createElement('div');
+                cell.classList.add('shuttle-cell');
+                cell.dataset.value = value;
+                cell.addEventListener('click', () => flipCard(cell));
+                grid.appendChild(cell);
+            });
+            showScreen('game-screen');
+        }
+
+        function flipCard(cell) {
+            if (lockBoard || cell.classList.contains('revealed') || cell.classList.contains('matched')) return;
+            cell.classList.add('revealed');
+            cell.textContent = cell.dataset.value;
+            if (!firstCard) { firstCard = cell; return; }
+            secondCard = cell;
+            moves++;
+            document.getElementById('moves').textContent = moves;
+            lockBoard = true;
+
+            if (firstCard.dataset.value === secondCard.dataset.value) {
+                firstCard.classList.add('matched');
+                secondCard.classList.add('matched');
+                matchedPairs++;
+                firstCard = null; secondCard = null; lockBoard = false;
+                if (matchedPairs === 5) {
+                    setTimeout(() => {
+                        saveToGlobalLeaderboard(playerName, 'shuttle', moves);
+                        saveToShuttleLeaderboard(playerName, moves);
+                        showResults();
+                    }, 800);
+                }
+            } else {
+                setTimeout(() => {
+                    firstCard.classList.remove('revealed'); firstCard.textContent = '';
+                    secondCard.classList.remove('revealed'); secondCard.textContent = '';
+                    firstCard = null; secondCard = null; lockBoard = false;
+                }, 1000);
+            }
+        }
+
+        function showResults() {
+            document.getElementById('shuttle-message').innerHTML = `
+                <div style="text-align:center;">
+                    <h2 style="color:var(--accent);">Game Complete!</h2>
+                    <p style="font-size:1.5rem;">You finished in <strong>${moves}</strong> moves</p>
+                </div>
+            `;
+            document.getElementById('restart-btn').style.display = 'block';
+            setTimeout(() => { updateLeaderboardDisplay(); showScreen('leaderboard-screen'); }, 1500);
+        }
+
+        function updateLeaderboardDisplay() {
+            const list = document.getElementById('leaderboard-list');
+            let leaderboard = JSON.parse(localStorage.getItem('sudaisShuttleLeaderboard') || '[]');
+            list.innerHTML = '<div style="text-align:center;margin-bottom:12px;color:var(--primary);font-size:1.1rem;font-weight:700;font-family:Orbitron,sans-serif;">TOP 20</div>';
+            if (leaderboard.length === 0) {
+                list.innerHTML += '<div style="text-align:center;color:var(--text-muted);">No scores yet</div>';
+                return;
+            }
+            leaderboard.forEach((entry, index) => {
+                const item = document.createElement('div');
+                item.className = 'leaderboard-item';
+                const rankColor = index === 0 ? '#ffd700' : index === 1 ? '#c0c0c0' : index === 2 ? '#cd7f32' : 'var(--accent)';
+                item.innerHTML = `
+                    <span class="rank" style="color:${rankColor}">${index + 1}</span>
+                    <span class="player-name-flex">${entry.name}</span>
+                    <span class="player-score">${entry.score} moves</span>
+                `;
+                list.appendChild(item);
+            });
+        }
+
+        function restartGame() {
+            document.getElementById('restart-btn').style.display = 'none';
+            document.getElementById('shuttle-message').innerHTML = '';
+            startGame();
+        }
+        function playAgain() {
+            document.getElementById('restart-btn').style.display = 'none';
+            document.getElementById('shuttle-message').innerHTML = '';
+            startGame();
+        }
+        function nextPlayer() {
+            document.getElementById('player-name').value = '';
+            showScreen('welcome-screen');
+        }
+    </script>
+</body>
+</html>
